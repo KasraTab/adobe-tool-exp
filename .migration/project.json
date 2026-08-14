@@ -1,0 +1,10 @@
+{
+  "sites": {
+    "adobe-tool-exp": {
+      "previewOrg": "kasratab",
+      "previewSite": "adobe-tool-exp",
+      "contentHostUrl": "https://content.da.live/kasratab/adobe-tool-exp/",
+      "libraryUrl": "https://main--adobe-tool-exp--kasratab.aem.page/docs/library/blocks.json"
+    }
+  }
+}
