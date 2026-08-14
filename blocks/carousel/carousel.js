@@ -70,16 +70,19 @@ export default function decorate(block) {
     slide.setAttribute('aria-roledescription', 'slide');
     while (row.firstElementChild) slide.append(row.firstElementChild);
     [...slide.children].forEach((div) => {
-      if (div.children.length === 1 && div.querySelector('picture')) div.className = 'carousel-slide-image';
+      // A cell is the image cell when its only meaningful content is an image
+      // (either a <picture> or a bare <img>, optionally wrapped in a <p>).
+      if (div.querySelector('img') && !div.textContent.trim()) div.className = 'carousel-slide-image';
       else div.className = 'carousel-slide-body';
     });
     track.append(slide);
   });
 
-  // Optimize images
-  track.querySelectorAll('picture > img').forEach((img) => img
-    .closest('picture')
-    .replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }])));
+  // Optimize images (handles both <picture> and bare <img>)
+  track.querySelectorAll('img').forEach((img) => {
+    const optimized = createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]);
+    (img.closest('picture') || img).replaceWith(optimized);
+  });
 
   const slideCount = track.children.length;
   block.replaceChildren(track);
