@@ -2,6 +2,7 @@
   /* UFS Design System tokens (scoped to the block) */
   --carousel-brand-primary: #ff5a00;
   --carousel-brand-dark: #221d37;
+  --carousel-accessible-orange: #d14900;
   --carousel-aubergine: #5c3657;
   --carousel-salt: #fff;
   --carousel-mushroom-100: #f5f3f4;
@@ -15,6 +16,8 @@
   --carousel-space-6: 24px;
   --carousel-space-8: 32px;
   --carousel-space-10: 40px;
+  --carousel-radius-xs: 4px;
+  --carousel-radius-sm: 8px;
   --carousel-radius-md: 12px;
   --carousel-radius-lg: 16px;
   --carousel-radius-full: 9999px;
@@ -23,8 +26,67 @@
   --carousel-shadow-raised: 0 1px 8px rgb(0 0 0 / 25%);
   --carousel-font: 'Unilever Shilling', 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--carousel-space-8);
   font-family: var(--carousel-font);
+}
+
+/* Header row: title + description on the left, CTA on the right */
+.carousel .carousel-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--carousel-space-6);
+}
+
+.carousel .carousel-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--carousel-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.carousel .carousel-title {
+  margin: 0;
+  color: var(--carousel-brand-dark);
+}
+
+.carousel .carousel-desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--carousel-mushroom-900);
+}
+
+.carousel .carousel-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 var(--carousel-space-6);
+  border: 1px solid var(--carousel-accessible-orange);
+  border-radius: var(--carousel-radius-sm);
+  background: transparent;
+  color: var(--carousel-accessible-orange);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.carousel .carousel-cta:hover {
+  background: var(--carousel-mushroom-100);
+}
+
+.carousel .carousel-cta:focus-visible {
+  outline: 2px solid var(--carousel-accessible-orange);
+  outline-offset: 3px;
 }
 
 /* Scrollable, flex-based track of tiles */
@@ -149,87 +211,30 @@
   color: var(--carousel-mushroom-900);
 }
 
-/* Navigation arrows */
-.carousel .carousel-nav {
-  position: absolute;
-  inset: 0 0 var(--carousel-space-10);
+/* Footer: dots on the left, arrow pair on the right */
+.carousel .carousel-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
-}
-
-.carousel .carousel-nav button {
-  pointer-events: auto;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--carousel-squid-300);
-  border-radius: var(--carousel-radius-full);
-  background-color: var(--carousel-salt);
-  box-shadow: var(--carousel-shadow-raised);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.2s, transform 0.2s, background-color 0.2s;
-}
-
-.carousel .carousel-nav button:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.carousel .carousel-nav button:focus-visible {
-  outline: 2px solid var(--carousel-brand-primary);
-  outline-offset: 2px;
-}
-
-.carousel .carousel-nav button:hover:not(:disabled) {
-  background-color: var(--carousel-brand-primary);
-  border-color: var(--carousel-brand-primary);
-  transform: scale(1.08);
-}
-
-.carousel .carousel-nav button::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  border-top: 2px solid var(--carousel-squid-300);
-  border-right: 2px solid var(--carousel-squid-300);
-  transition: border-color 0.2s;
-}
-
-.carousel .carousel-nav button:hover:not(:disabled)::before {
-  border-color: var(--carousel-salt);
-}
-
-.carousel .carousel-nav-prev::before {
-  transform: rotate(-135deg);
-  margin-left: 4px;
-}
-
-.carousel .carousel-nav-next::before {
-  transform: rotate(45deg);
-  margin-right: 4px;
+  gap: var(--carousel-space-6);
 }
 
 /* Dot indicators */
 .carousel .carousel-dots {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: var(--carousel-space-2);
-  margin-top: var(--carousel-space-2);
 }
 
 .carousel .carousel-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   padding: 0;
   border: none;
   border-radius: var(--carousel-radius-full);
   background-color: var(--carousel-squid-300);
   cursor: pointer;
-  transition: background-color 0.2s, width 0.2s;
+  transition: background-color 0.25s ease, width 0.25s ease;
 }
 
 .carousel .carousel-dot:hover {
@@ -237,13 +242,71 @@
 }
 
 .carousel .carousel-dot.active {
-  width: 24px;
+  width: 30px;
   background-color: var(--carousel-brand-primary);
 }
 
 .carousel .carousel-dot:focus-visible {
   outline: 2px solid var(--carousel-brand-primary);
   outline-offset: 2px;
+}
+
+/* Navigation arrows — squared with a single rounded outer corner */
+.carousel .carousel-arrows {
+  display: flex;
+  align-items: center;
+  gap: var(--carousel-space-4);
+}
+
+.carousel .carousel-arrow {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--carousel-squid-300);
+  background: var(--carousel-salt);
+  color: var(--carousel-squid-300);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.carousel .carousel-arrow-prev {
+  border-radius: var(--carousel-radius-md) var(--carousel-radius-xs) var(--carousel-radius-xs) var(--carousel-radius-xs);
+}
+
+.carousel .carousel-arrow-next {
+  border-radius: var(--carousel-radius-xs) var(--carousel-radius-md) var(--carousel-radius-xs) var(--carousel-radius-xs);
+}
+
+.carousel .carousel-arrow svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.carousel .carousel-arrow-prev svg {
+  transform: scaleX(-1);
+}
+
+.carousel .carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.carousel .carousel-arrow:focus-visible {
+  outline: 2px solid var(--carousel-brand-primary);
+  outline-offset: 2px;
+}
+
+.carousel .carousel-arrow:hover:not(:disabled) {
+  background: var(--carousel-mushroom-100);
+}
+
+.carousel .carousel-arrow:active:not(:disabled) {
+  background: var(--carousel-mushroom-300);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -253,7 +316,7 @@
 
   .carousel .carousel-slide,
   .carousel .carousel-slide-image img,
-  .carousel .carousel-nav button {
+  .carousel .carousel-arrow {
     transition: none;
   }
 }

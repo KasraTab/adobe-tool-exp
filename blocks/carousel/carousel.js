@@ -48,10 +48,52 @@ function updateControls(block) {
     dot.setAttribute('tabindex', selected ? '0' : '-1');
   });
 
-  const prev = block.querySelector('.carousel-nav-prev');
-  const next = block.querySelector('.carousel-nav-next');
+  const prev = block.querySelector('.carousel-arrow-prev');
+  const next = block.querySelector('.carousel-arrow-next');
   if (prev) prev.disabled = active === 0;
   if (next) next.disabled = active >= total - 1;
+}
+
+/**
+ * Builds the optional header (title, description, CTA) from a leading row that
+ * has no image. Returns the header element, or null if the row is a slide.
+ * @param {Element} row The candidate first row
+ * @returns {Element|null} The header element or null
+ */
+function buildHeader(row) {
+  // A header row is a single-cell row with text and no image.
+  if (row.children.length !== 1 || row.querySelector('img')) return null;
+  const cell = row.firstElementChild;
+  if (!cell.textContent.trim()) return null;
+
+  const header = document.createElement('div');
+  header.className = 'carousel-header';
+
+  const intro = document.createElement('div');
+  intro.className = 'carousel-intro';
+
+  // Heading → title; the CTA is the last link; other text → description.
+  const heading = cell.querySelector('h1, h2, h3, h4, h5, h6');
+  if (heading) {
+    heading.classList.add('carousel-title');
+    intro.append(heading);
+  }
+  [...cell.querySelectorAll('p')].forEach((p) => {
+    if (p.querySelector('a') && p.textContent.trim() === p.querySelector('a').textContent.trim()) return;
+    p.classList.add('carousel-desc');
+    intro.append(p);
+  });
+  header.append(intro);
+
+  // A standalone link becomes the "Discover more items" CTA.
+  const ctaLink = cell.querySelector('p > a:only-child, a.button');
+  if (ctaLink) {
+    ctaLink.classList.add('carousel-cta');
+    (ctaLink.closest('p') || ctaLink).classList.remove('button-container');
+    header.append(ctaLink);
+  }
+
+  return header;
 }
 
 /**
@@ -59,11 +101,19 @@ function updateControls(block) {
  * @param {Element} block The carousel block element
  */
 export default function decorate(block) {
-  // 1. Transform rows into slides on a scrollable track
+  // 1. Extract an optional header from a leading text-only row
+  const rows = [...block.children];
+  let header = null;
+  if (rows.length) {
+    header = buildHeader(rows[0]);
+    if (header) rows.shift();
+  }
+
+  // 2. Transform remaining rows into slides on a scrollable track
   const track = document.createElement('ul');
   track.className = 'carousel-track';
 
-  [...block.children].forEach((row) => {
+  rows.forEach((row) => {
     const slide = document.createElement('li');
     slide.className = 'carousel-slide';
     slide.setAttribute('role', 'group');
@@ -118,28 +168,20 @@ export default function decorate(block) {
   });
 
   const slideCount = track.children.length;
-  block.replaceChildren(track);
+  const trackWrap = document.createElement('div');
+  trackWrap.className = 'carousel-track-wrap';
+  trackWrap.append(track);
+  block.replaceChildren();
+  if (header) block.append(header);
+  block.append(trackWrap);
 
   // Single slide: no controls needed
   if (slideCount <= 1) return;
 
-  // 2. Build navigation arrows
-  const nav = document.createElement('div');
-  nav.className = 'carousel-nav';
+  // UFS chevron icon (points right; flipped for prev via CSS)
+  const chevron = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 2 8 6 4 10"/></svg>';
 
-  const prevBtn = document.createElement('button');
-  prevBtn.className = 'carousel-nav-prev';
-  prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous slide');
-
-  const nextBtn = document.createElement('button');
-  nextBtn.className = 'carousel-nav-next';
-  nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next slide');
-
-  nav.append(prevBtn, nextBtn);
-
-  // 3. Build dot indicators
+  // 3. Build dot indicators (left side of the footer)
   const dots = document.createElement('div');
   dots.className = 'carousel-dots';
   dots.setAttribute('role', 'tablist');
@@ -156,9 +198,31 @@ export default function decorate(block) {
     dots.append(dot);
   });
 
-  block.append(nav, dots);
+  // 4. Build navigation arrows (right side of the footer)
+  const arrows = document.createElement('div');
+  arrows.className = 'carousel-arrows';
 
-  // 4. Wire up interactions
+  const prevBtn = document.createElement('button');
+  prevBtn.className = 'carousel-arrow carousel-arrow-prev';
+  prevBtn.type = 'button';
+  prevBtn.setAttribute('aria-label', 'Previous items');
+  prevBtn.innerHTML = chevron;
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'carousel-arrow carousel-arrow-next';
+  nextBtn.type = 'button';
+  nextBtn.setAttribute('aria-label', 'Next items');
+  nextBtn.innerHTML = chevron;
+
+  arrows.append(prevBtn, nextBtn);
+
+  // 5. Assemble the footer: dots left, arrows right
+  const foot = document.createElement('div');
+  foot.className = 'carousel-foot';
+  foot.append(dots, arrows);
+  block.append(foot);
+
+  // 6. Wire up interactions
   prevBtn.addEventListener('click', () => goToSlide(track, getActiveIndex(track) - 1));
   nextBtn.addEventListener('click', () => goToSlide(track, getActiveIndex(track) + 1));
 
