@@ -84,6 +84,39 @@ export default function decorate(block) {
     (img.closest('picture') || img).replaceWith(optimized);
   });
 
+  // Build the UFS tile structure inside each slide
+  [...track.children].forEach((slide) => {
+    const imageCell = slide.querySelector('.carousel-slide-image');
+    const bodyCell = slide.querySelector('.carousel-slide-body');
+
+    // Favorite heart overlay on the image (UFS tile pattern)
+    if (imageCell) {
+      const fav = document.createElement('button');
+      fav.className = 'carousel-slide-fav';
+      fav.type = 'button';
+      fav.setAttribute('aria-label', 'Add to favourites');
+      fav.setAttribute('aria-pressed', 'false');
+      fav.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      fav.addEventListener('click', () => {
+        const active = fav.classList.toggle('active');
+        fav.setAttribute('aria-pressed', active);
+      });
+      imageCell.append(fav);
+    }
+
+    // In the body, the first strong/heading is the title; remaining text is meta.
+    if (bodyCell) {
+      const titleSource = bodyCell.querySelector('strong, h1, h2, h3, h4, h5, h6');
+      if (titleSource) {
+        const title = document.createElement('h3');
+        title.className = 'carousel-slide-title';
+        title.textContent = titleSource.textContent;
+        (titleSource.closest('p') || titleSource).replaceWith(title);
+      }
+      bodyCell.querySelectorAll('p').forEach((p) => p.classList.add('carousel-slide-meta'));
+    }
+  });
+
   const slideCount = track.children.length;
   block.replaceChildren(track);
 
